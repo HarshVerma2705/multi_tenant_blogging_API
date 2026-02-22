@@ -1,0 +1,182 @@
+{
+  "info": {
+    "name": "Multi-Tenant Blogging API",
+    "_postman_id": "8a9d1f72-multi-tenant-blogging",
+    "description": "Multi-Tenant Blogging Platform API with automatic environment variable handling.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+  "name": "1. Register Tenant (+ Admin)",
+  "request": {
+    "method": "POST",
+    "header": [
+      { "key": "Content-Type", "value": "application/json" }
+    ],
+    "body": {
+      "mode": "raw",
+      "raw": "{\n  \"name\": \"Cyberdyne Systems\",\n  \"adminEmail\": \"admin@cyberdyne.com\",\n  \"adminPassword\": \"skynet123\"\n}"
+    },
+    "url": {
+      "raw": "{{base_url}}/api/tenants",
+      "host": ["{{base_url}}"],
+      "path": ["api", "tenants"]
+    }
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "exec": [
+          "let res = pm.response.json();",
+          "pm.environment.set('tenant_id', res.tenant._id);"
+        ]
+      }
+    }
+  ]
+},
+    {
+      "name": "2. Login",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"admin@cyberdyne.com\",\n  \"password\": \"skynet123\",\n  \"tenant_id\": \"{{tenant_id}}\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/login",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "login"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let res = pm.response.json();",
+              "pm.environment.set('token', res.token);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Get Profile",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/auth/me",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "me"]
+        }
+      }
+    },
+    {
+      "name": "4. Register Member (Admin Only)",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"member@cyberdyne.com\",\n  \"password\": \"memberpwd!\",\n  \"role\": \"MEMBER\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/auth/register",
+          "host": ["{{base_url}}"],
+          "path": ["api", "auth", "register"]
+        }
+      }
+    },
+    {
+      "name": "5. Create Post",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Hello World\",\n  \"content\": \"This is my first post!\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/posts",
+          "host": ["{{base_url}}"],
+          "path": ["api", "posts"]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let res = pm.response.json();",
+              "pm.environment.set('post_id', res._id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Get All Posts (Paginated)",
+      "request": {
+        "method": "GET",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/posts?page=1&limit=10",
+          "host": ["{{base_url}}"],
+          "path": ["api", "posts"],
+          "query": [
+            { "key": "page", "value": "1" },
+            { "key": "limit", "value": "10" }
+          ]
+        }
+      }
+    },
+    {
+      "name": "7. Update Post",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Updated Hello World\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/posts/{{post_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "posts", "{{post_id}}"]
+        }
+      }
+    },
+    {
+      "name": "8. Delete Post (Admin Only)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/posts/{{post_id}}",
+          "host": ["{{base_url}}"],
+          "path": ["api", "posts", "{{post_id}}"]
+        }
+      }
+    }
+  ]
+}

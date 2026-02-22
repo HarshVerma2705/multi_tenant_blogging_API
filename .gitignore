@@ -19,10 +19,4 @@ yarn-error.log
 # OSX
 .DS_Store
 
-# Artifacts
-Postman_Collection_v2.json
-Postman_Collection.json
-analysis_report.md
-task.md
-implementation_plan.md
-multi-tenant-local.postman_environment.json
+
