@@ -1,0 +1,28 @@
+# Node.js
+node_modules/
+npm-debug.log
+yarn-error.log
+
+# Environment variables
+.env
+.env.local
+.env.development
+.env.test
+.env.production
+
+# Optional npm cache directory
+.npm
+
+# Optional eslint cache
+.eslintcache
+
+# OSX
+.DS_Store
+
+# Artifacts
+Postman_Collection_v2.json
+Postman_Collection.json
+analysis_report.md
+task.md
+implementation_plan.md
+multi-tenant-local.postman_environment.json
