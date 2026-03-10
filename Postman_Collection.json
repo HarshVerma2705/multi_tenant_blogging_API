@@ -7,40 +7,51 @@
   },
   "item": [
     {
-  "name": "1. Register Tenant (+ Admin)",
-  "request": {
-    "method": "POST",
-    "header": [
-      { "key": "Content-Type", "value": "application/json" }
-    ],
-    "body": {
-      "mode": "raw",
-      "raw": "{\n  \"name\": \"Cyberdyne Systems\",\n  \"adminEmail\": \"admin@cyberdyne.com\",\n  \"adminPassword\": \"skynet123\"\n}"
+      "name": "1. Register Tenant (+ Admin)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Cyberdyne Systems\",\n  \"adminEmail\": \"admin@cyberdyne.com\",\n  \"adminPassword\": \"skynet123\"\n}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/tenants",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "tenants"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "let res = pm.response.json();",
+              "pm.environment.set('tenant_id', res.tenant._id);"
+            ]
+          }
+        }
+      ]
     },
-    "url": {
-      "raw": "{{base_url}}/api/tenants",
-      "host": ["{{base_url}}"],
-      "path": ["api", "tenants"]
-    }
-  },
-  "event": [
-    {
-      "listen": "test",
-      "script": {
-        "exec": [
-          "let res = pm.response.json();",
-          "pm.environment.set('tenant_id', res.tenant._id);"
-        ]
-      }
-    }
-  ]
-},
     {
       "name": "2. Login",
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -48,8 +59,14 @@
         },
         "url": {
           "raw": "{{base_url}}/api/auth/login",
-          "host": ["{{base_url}}"],
-          "path": ["api", "auth", "login"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "login"
+          ]
         }
       },
       "event": [
@@ -69,12 +86,21 @@
       "request": {
         "method": "GET",
         "header": [
-          { "key": "Authorization", "value": "Bearer {{token}}" }
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/api/auth/me",
-          "host": ["{{base_url}}"],
-          "path": ["api", "auth", "me"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "me"
+          ]
         }
       }
     },
@@ -82,18 +108,31 @@
       "name": "4. Register Member (Admin Only)",
       "request": {
         "method": "POST",
+        "description": "Registers a new member under a specific tenant.\n\n⚠️ IMPORTANT — tenant_id is required in the request body.\n\n✅ If you ran Step 1 (Register Tenant) first, the {{tenant_id}} variable is already set automatically via the test script — no manual action needed.\n\n❌ If you skipped Step 1 or are using a different tenant, you MUST manually set the correct tenant_id:\n  1. Go to your Postman Environment (top-right dropdown).\n  2. Find the variable 'tenant_id' and paste the correct MongoDB ObjectId (e.g. 67a1bc23de456f7890123abc).\n  3. Save and then send this request.\n\nYou can find a tenant's _id from the response of Step 1, or by querying your database directly.",
         "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "Authorization", "value": "Bearer {{token}}" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"email\": \"member@cyberdyne.com\",\n  \"password\": \"memberpwd!\",\n  \"role\": \"MEMBER\"\n}"
+          "raw": "{\n  \"email\": \"member@cyberdyne.com\",\n  \"password\": \"memberpwd!\",\n  \"role\": \"MEMBER\",\n  \"tenant_id\": \"{{tenant_id}}\"\n}"
         },
         "url": {
           "raw": "{{base_url}}/api/auth/register",
-          "host": ["{{base_url}}"],
-          "path": ["api", "auth", "register"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "auth",
+            "register"
+          ]
         }
       }
     },
@@ -102,8 +141,14 @@
       "request": {
         "method": "POST",
         "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "Authorization", "value": "Bearer {{token}}" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -111,8 +156,13 @@
         },
         "url": {
           "raw": "{{base_url}}/api/posts",
-          "host": ["{{base_url}}"],
-          "path": ["api", "posts"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "posts"
+          ]
         }
       },
       "event": [
@@ -132,15 +182,29 @@
       "request": {
         "method": "GET",
         "header": [
-          { "key": "Authorization", "value": "Bearer {{token}}" }
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/api/posts?page=1&limit=10",
-          "host": ["{{base_url}}"],
-          "path": ["api", "posts"],
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "posts"
+          ],
           "query": [
-            { "key": "page", "value": "1" },
-            { "key": "limit", "value": "10" }
+            {
+              "key": "page",
+              "value": "1"
+            },
+            {
+              "key": "limit",
+              "value": "10"
+            }
           ]
         }
       }
@@ -150,8 +214,14 @@
       "request": {
         "method": "PUT",
         "header": [
-          { "key": "Content-Type", "value": "application/json" },
-          { "key": "Authorization", "value": "Bearer {{token}}" }
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
         ],
         "body": {
           "mode": "raw",
@@ -159,8 +229,14 @@
         },
         "url": {
           "raw": "{{base_url}}/api/posts/{{post_id}}",
-          "host": ["{{base_url}}"],
-          "path": ["api", "posts", "{{post_id}}"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "posts",
+            "{{post_id}}"
+          ]
         }
       }
     },
@@ -169,12 +245,21 @@
       "request": {
         "method": "DELETE",
         "header": [
-          { "key": "Authorization", "value": "Bearer {{token}}" }
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
         ],
         "url": {
           "raw": "{{base_url}}/api/posts/{{post_id}}",
-          "host": ["{{base_url}}"],
-          "path": ["api", "posts", "{{post_id}}"]
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "posts",
+            "{{post_id}}"
+          ]
         }
       }
     }
